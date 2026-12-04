@@ -1173,3 +1173,54 @@ input::placeholder {
 .lookbook li:nth-child(6) img {
   object-position: 22% center;
 }
+
+/* our story: hats photo beside the text */
+.about-split {
+  display: flex;
+  flex-direction: column;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-3) var(--space-4);
+}
+
+.about-photo {
+  margin: 0;
+}
+
+.about-photo img {
+  width: 100%;
+  height: 420px;
+  object-fit: cover;
+  object-position: center 55%;
+  border-radius: 4px;
+}
+
+.about-split .prose {
+  max-width: 40rem;
+  margin: 0;
+  padding: var(--space-4) 0 var(--space-2);
+}
+
+@media (min-width: 700px) {
+  .about-split {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .about-photo {
+    flex: 0 0 38%;
+    position: sticky;
+    top: var(--space-2);
+  }
+
+  .about-photo img {
+    height: auto;
+    aspect-ratio: 3 / 4;
+  }
+
+  .about-split .prose {
+    flex: 1 1 auto;
+    padding-top: 0;
+  }
+}
