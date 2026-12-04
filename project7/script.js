@@ -1,15 +1,14 @@
 /* Coastal Generation - Milestone 7
    Learn Something New: JavaScript.
    1. A mobile menu button that opens and closes the nav (keyboard friendly, aria-expanded).
-   2. A working shopping cart saved in localStorage (add, change quantity, remove, totals,
-      free shipping at $75). It is a mockup, so nothing is ever charged or sent anywhere. */
+   2. A working bag saved in localStorage (add, change quantity, remove, totals, and the
+      2 for $60 deal). It is a class project demo, so nothing is ever charged or sent anywhere. */
 
 (function () {
   "use strict";
 
   var KEY = "cg-cart";
-  var FREE_SHIPPING_AT = 75;
-  var SHIPPING = 5;
+  var PAIR_SAVINGS = 10; /* hats are $35 each, or 2 for $60 */
 
   /* ---------- cart storage ---------- */
   function load() {
@@ -40,8 +39,8 @@
       count += cart[id].qty;
       subtotal += cart[id].qty * cart[id].price;
     });
-    var shipping = count === 0 ? 0 : subtotal >= FREE_SHIPPING_AT ? 0 : SHIPPING;
-    return { count: count, subtotal: subtotal, shipping: shipping, total: subtotal + shipping };
+    var savings = Math.floor(count / 2) * PAIR_SAVINGS;
+    return { count: count, subtotal: subtotal, savings: savings, total: subtotal - savings };
   }
 
   function el(tag, attrs, text) {
@@ -111,7 +110,7 @@
         }
         save(cart);
         updateCount();
-        toast(btn.getAttribute("data-name") + " added to your cart");
+        toast(btn.getAttribute("data-name") + " is in your bag");
       });
     });
   }
@@ -126,16 +125,16 @@
 
     if (ids.length === 0) {
       var empty = el("div", { class: "empty-cart" });
-      empty.appendChild(el("h2", {}, "Your cart is empty"));
-      empty.appendChild(el("p", {}, "Add a hat from the shop and it will show up here."));
-      var shop = el("a", { class: "button", href: "shop.html" }, "Shop the hats");
+      empty.appendChild(el("h2", {}, "Your bag is empty"));
+      empty.appendChild(el("p", {}, "Grab a hat and it will show up here."));
+      var shop = el("a", { class: "button", href: "shop.html" }, "Shop the collection");
       empty.appendChild(shop);
       root.appendChild(empty);
       return;
     }
 
     var table = el("table", { class: "cart-table" });
-    table.appendChild(el("caption", {}, "Your cart"));
+    table.appendChild(el("caption", {}, "Your bag"));
     var head = el("thead");
     var hr = el("tr");
     ["Item", "Quantity", "Price"].forEach(function (h) {
@@ -158,7 +157,7 @@
       info.appendChild(el("p", { class: "name" }, item.name));
       info.appendChild(el("p", { class: "unit" }, money(item.price) + " each"));
       var remove = el("button", { type: "button", class: "link-button" }, "Remove");
-      remove.setAttribute("aria-label", "Remove " + item.name + " from cart");
+      remove.setAttribute("aria-label", "Remove " + item.name + " from your bag");
       remove.addEventListener("click", function () {
         var c = load();
         delete c[id];
@@ -207,11 +206,11 @@
 
     var t = totals(cart);
     var foot = el("tfoot");
-    [
-      ["Subtotal", money(t.subtotal)],
-      ["Standard shipping", t.shipping === 0 ? "Free" : money(t.shipping)],
-      ["Total", money(t.total)]
-    ].forEach(function (row) {
+    var rows = [["Subtotal", money(t.subtotal)]];
+    if (t.savings > 0) rows.push(["2 for $60 savings", "-" + money(t.savings)]);
+    rows.push(["Shipping", "Free"]);
+    rows.push(["Total", money(t.total)]);
+    rows.forEach(function (row) {
       var tr = el("tr");
       var th = el("th", { scope: "row", colspan: "2" }, row[0]);
       tr.appendChild(th);
@@ -222,10 +221,10 @@
     root.appendChild(table);
 
     var note;
-    if (t.subtotal >= FREE_SHIPPING_AT) {
-      note = "You get free shipping on this order.";
+    if (t.count % 2 === 1) {
+      note = "Add one more hat and it is 2 for $60. Shipping is free on everything.";
     } else {
-      note = "Add " + money(FREE_SHIPPING_AT - t.subtotal) + " more for free shipping.";
+      note = "2 for $60 is applied. Shipping is free on everything.";
     }
     root.appendChild(el("p", { class: "cart-note" }, note));
 
@@ -243,7 +242,7 @@
     var ids = Object.keys(cart);
     root.textContent = "";
     if (ids.length === 0) {
-      root.appendChild(el("p", {}, "Your cart is empty. "));
+      root.appendChild(el("p", {}, "Your bag is empty. "));
       root.lastChild.appendChild(el("a", { href: "shop.html" }, "Pick a hat first."));
       return;
     }
@@ -256,8 +255,15 @@
     });
     root.appendChild(list);
     var t = totals(cart);
+    if (t.savings > 0) {
+      var sv = el("p", { class: "line" });
+      sv.appendChild(el("span", {}, "2 for $60 savings"));
+      sv.appendChild(el("span", {}, "-" + money(t.savings)));
+      root.appendChild(sv);
+    }
     var ship = el("p", { class: "line" });
-    ship.textContent = "Shipping: " + (t.shipping === 0 ? "Free" : money(t.shipping));
+    ship.appendChild(el("span", {}, "Shipping"));
+    ship.appendChild(el("span", {}, "Free"));
     root.appendChild(ship);
     var total = el("p", { class: "total" });
     total.appendChild(el("span", {}, "Total"));
